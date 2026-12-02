@@ -94,6 +94,19 @@ wheels = [
 ]
 
 [[package]]
+name = "drf-nested-routers"
+version = "0.96.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "django" },
+    { name = "djangorestframework" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/34/e3/088ddebd17ad53156a8b42c58041708e7728d0fd8ca9a73f2a43b4522d6c/drf_nested_routers-0.96.0.tar.gz", hash = "sha256:61ad8dccc2247a336696901d04d1097bdd07f591d48c3a9f078e99511c8db6ea", size = 22750, upload-time = "2026-11-19T16:59:44.658Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/33/f5/cc146f8e1f43782733186fb1a3758f174d2c3de2986beea18cce83750ce1/drf_nested_routers-0.96.0-py3-none-any.whl", hash = "sha256:ef28fef2d84d875ba74649c2292b3e327e5ad1b2db5d3449f657df5111d8a6c9", size = 21044, upload-time = "2026-11-19T16:59:42.831Z" },
+]
+
+[[package]]
 name = "psycopg2-binary"
 version = "2.9.13"
 source = { registry = "https://pypi.org/simple" }
@@ -150,6 +163,7 @@ dependencies = [
     { name = "djangorestframework" },
     { name = "djangorestframework-simplejwt" },
     { name = "djangorestframework-stubs" },
+    { name = "drf-nested-routers" },
     { name = "psycopg2-binary" },
     { name = "python-dotenv" },
 ]
@@ -160,6 +174,7 @@ requires-dist = [
     { name = "djangorestframework", specifier = ">=3.18.3" },
     { name = "djangorestframework-simplejwt", specifier = ">=5.5.1" },
     { name = "djangorestframework-stubs", specifier = ">=3.18.2" },
+    { name = "drf-nested-routers", specifier = ">=0.96.0" },
     { name = "psycopg2-binary", specifier = ">=2.9.13" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
 ]

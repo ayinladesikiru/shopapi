@@ -1,5 +1,6 @@
 from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin
-from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated, SAFE_METHODS
+from rest_framework.generics import get_object_or_404 as drf_get_object_or_404
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
@@ -9,6 +10,7 @@ from rest_framework.viewsets import ModelViewSet, GenericViewSet
 from .serializers import ProductSerializer, CategorySerializer, CartSerializer, ProductReviewSerializer, \
     CartItemSerializer, AddCartItemSerializer, UpdateCartItemSerializer
 from .models import Product, Category, Cart, Review, CartItem
+from .permissions import IsReviewAuthorOrStaff
 
 
 class ProductViewSet(ModelViewSet):
@@ -39,16 +41,24 @@ class CartViewSet(CreateModelMixin, RetrieveModelMixin, GenericViewSet):
 class ReviewViewSet(ModelViewSet):
     serializer_class = ProductReviewSerializer
 
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        # 404 for a missing or non-numeric product id, instead of a database error.
+        self.product = drf_get_object_or_404(Product, pk=self.kwargs['product_pk'])
+
     def get_queryset(self):
         return Review.objects.filter(product_id=self.kwargs['product_pk'])
 
     def get_permissions(self):
-        if self.request.method in ['GET', 'HEAD', 'OPTIONS']:
+        if self.request.method in SAFE_METHODS:
             return [AllowAny()]
-        return [IsAuthenticated()]
+        return [IsAuthenticated(), IsReviewAuthorOrStaff()]
 
     def get_serializer_context(self):
-        return {'user': self.request.user, 'product': self.kwargs['product_pk']}
+        context = super().get_serializer_context()
+        context['user'] = self.request.user
+        context['product'] = self.product.pk
+        return context
 
 
 class CartItemViewSet(ModelViewSet):

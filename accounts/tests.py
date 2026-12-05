@@ -2,7 +2,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import User
+from .models import User, Address
 
 
 class RegisterViewTests(APITestCase):
@@ -74,3 +74,66 @@ class RegisterViewTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('email', response.data)
+
+
+class AddressDefaultTests(APITestCase):
+    list_url = reverse('addresses-list')
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username='ada', email='ada@example.com', phone='08000000001', password='pass12345'
+        )
+        self.client.force_authenticate(self.user)
+
+    def create_address(self, **extra):
+        payload = {
+            'recipient_name': 'Ada', 'phone': '08000000001', 'line1': '1 Main St',
+            'city': 'Lagos', 'state': 'Lagos', **extra,
+        }
+        return self.client.post(self.list_url, payload, format='json')
+
+    def default_ids(self):
+        return list(Address.objects.filter(user=self.user, is_default=True).values_list('id', flat=True))
+
+    def test_first_address_becomes_default(self):
+        response = self.create_address()
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(self.default_ids(), [response.data['id']])
+
+    def test_second_address_is_not_default_unless_requested(self):
+        first = self.create_address().data['id']
+        self.create_address(line1='2 Side St')
+
+        self.assertEqual(self.default_ids(), [first])
+
+    def test_creating_new_default_unsets_old_default(self):
+        self.create_address()
+        response = self.create_address(line1='2 Side St', is_default=True)
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(self.default_ids(), [response.data['id']])
+
+    def test_updating_address_to_default_unsets_old_default(self):
+        self.create_address()
+        second = self.create_address(line1='2 Side St').data['id']
+
+        response = self.client.patch(
+            reverse('addresses-detail', args=[second]), {'is_default': True}, format='json'
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(self.default_ids(), [second])
+
+    def test_other_users_default_is_untouched(self):
+        other = User.objects.create_user(
+            username='bob', email='bob@example.com', phone='08000000002', password='pass12345'
+        )
+        other_default = Address.objects.create(
+            user=other, recipient_name='Bob', phone='08000000002', line1='3 Road',
+            city='Abuja', state='FCT', is_default=True,
+        )
+        self.create_address(is_default=True)
+
+        other_default.refresh_from_db()
+        self.assertTrue(other_default.is_default)

@@ -26,7 +26,7 @@ class CatalogTestData(APITestCase):
 
 
 class ProductListViewTests(CatalogTestData):
-    url = reverse('product_list')
+    url = reverse('products-list')
 
     def test_list_is_public(self):
         response = self.client.get(self.url)
@@ -44,7 +44,7 @@ class ProductListViewTests(CatalogTestData):
         response = self.client.get(self.url)
 
         for item in response.data:
-            self.assertEqual(set(item.keys()), {'title', 'price', 'description', 'sku'})
+            self.assertEqual(set(item.keys()), {'id', 'title', 'price', 'description', 'sku'})
 
     def test_empty_list_when_no_products(self):
         Product.objects.all().delete()

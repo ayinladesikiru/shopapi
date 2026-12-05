@@ -26,7 +26,6 @@ class Order(TimestampedModel):
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, related_name="items", on_delete=models.CASCADE)
     product = models.ForeignKey("catalog.Product", related_name="+", on_delete=models.PROTECT)
-    product_title = models.CharField(max_length=200)
     quantity = models.PositiveIntegerField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
 
@@ -47,4 +46,4 @@ class OrderItem(models.Model):
         return self.price * self.quantity
 
     def __str__(self):
-        return f"{self.quantity} x {self.product_title}"
+        return f"{self.quantity} x {self.price}"

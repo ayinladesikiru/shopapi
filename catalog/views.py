@@ -6,9 +6,9 @@ from rest_framework.decorators import api_view, permission_classes
 from django.shortcuts import get_object_or_404
 from rest_framework.viewsets import ModelViewSet, GenericViewSet
 
-from .serializers import ProductSerializer, CategorySerializer, CartSerializer, \
+from .serializers import ProductSerializer, CategorySerializer, CartSerializer, ProductReviewSerializer, \
     CartItemSerializer, AddCartItemSerializer, UpdateCartItemSerializer
-from .models import Product, Category, Cart, CartItem
+from .models import Product, Category, Cart, Review, CartItem
 
 
 class ProductViewSet(ModelViewSet):
@@ -36,6 +36,21 @@ class CartViewSet(CreateModelMixin, RetrieveModelMixin, GenericViewSet):
     permission_classes = [AllowAny]
 
 
+class ReviewViewSet(ModelViewSet):
+    serializer_class = ProductReviewSerializer
+
+    def get_queryset(self):
+        return Review.objects.filter(product_id=self.kwargs['product_pk'])
+
+    def get_permissions(self):
+        if self.request.method in ['GET', 'HEAD', 'OPTIONS']:
+            return [AllowAny()]
+        return [IsAuthenticated()]
+
+    def get_serializer_context(self):
+        return {'user': self.request.user, 'product': self.kwargs['product_pk']}
+
+
 class CartItemViewSet(ModelViewSet):
     http_method_names = ['get', 'post', 'patch', 'delete']
 
@@ -55,3 +70,8 @@ class CartItemViewSet(ModelViewSet):
 
     def get_serializer_context(self):
         return {'cart_id': self.kwargs['cart_pk']}
+
+
+
+
+

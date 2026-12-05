@@ -1,6 +1,6 @@
 from django.template.defaultfilters import title
 from rest_framework import serializers
-from .models import Product, Category, Cart, CartItem
+from .models import Product, Category, Cart, CartItem, Review
 
 
 class ProductSerializer(serializers.ModelSerializer):
@@ -8,6 +8,18 @@ class ProductSerializer(serializers.ModelSerializer):
         model = Product
         fields = ['id', 'title', 'price', 'description', 'sku']
 
+
+class ProductReviewSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Review
+        read_only_fields = ['product', 'user']
+        fields = ['rating', 'comment', 'product', 'user']
+
+
+    def create(self, validated_data):
+        product_id = self.context['product']
+        user = self.context['user']
+        return Review.objects.create(user=user, product_id=product_id, **validated_data)
 
 
 class CategorySerializer(serializers.ModelSerializer):
